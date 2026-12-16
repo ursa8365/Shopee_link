@@ -1,96 +1,268 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>熊大白的專屬蝦皮分潤轉連結器</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>熊大白｜蝦皮推廣連結轉換器</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; display: flex; justify-content: center; padding: 32px 16px; }
-    .card { background: #fff; max-width: 460px; width: 100%; padding: 24px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-    h2 { margin-top: 0; color: #ee4d2d; font-size: 20px; }
-    p { color: #555; font-size: 14px; line-height: 1.5; }
-    textarea, input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; margin-bottom: 12px; }
-    button { width: 100%; padding: 14px; border: none; border-radius: 10px; background: #ee4d2d; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
-    button:disabled { background: #ffa39e; cursor: not-allowed; }
-    .result-box { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px dashed #eee; }
-    .go-btn { background: #26aa99; margin-bottom: 8px; }
-    .copy-btn { background: #666; font-size: 14px; padding: 10px; }
+    :root {
+      --primary: #ee4d2d; /* 蝦皮橘 */
+      --primary-hover: #d73211;
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --text: #333333;
+      --muted: #757575;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 480px;
+      padding: 32px 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+    .brand-tag {
+      display: inline-block;
+      background: #fff1ee;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: var(--primary);
+    }
+    p.subtitle {
+      margin: 0 0 24px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .input-group {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .btn-generate {
+      background-color: var(--primary);
+      color: white;
+      flex: 2;
+    }
+    .btn-generate:hover {
+      background-color: var(--primary-hover);
+    }
+    .btn-clear {
+      background-color: #eeeeee;
+      color: #555555;
+    }
+    .btn-clear:hover {
+      background-color: #e0e0e0;
+    }
+    .result-box {
+      display: none;
+      background: #fff8f6;
+      border: 1px dashed var(--primary);
+      padding: 14px;
+      border-radius: 8px;
+      text-align: left;
+      word-break: break-all;
+    }
+    .result-box.show {
+      display: block;
+    }
+    .result-label {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .result-url {
+      font-size: 13px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .btn-copy {
+      width: 100%;
+      padding: 8px;
+      background: #333;
+      color: #fff;
+      font-size: 13px;
+      border-radius: 6px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.85);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+    .footer-link {
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-link a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>🧡 熊大白的蝦皮專屬購物連結轉換器</h2>
-    <p>直接貼上從蝦皮 App 複製的<strong>整段分享文字</strong>或短網址即可：</p>
-    <textarea id="rawInput" rows="4" placeholder="請貼上蝦皮分享文字或 https://shopee.tw..."></textarea>
-    <button id="convertBtn" onclick="convertLink()">產生熊大白的專屬連結</button>
 
-    <div class="result-box" id="resultBox">
-      <input type="text" id="outputUrl" readonly />
-      <button class="go-btn" onclick="openAffiliateLink()">直接前往蝦皮購買 ➔</button>
-      <button class="copy-btn" onclick="copyOnly()">僅複製連結</button>
-    </div>
+<div class="container">
+  <div class="brand-tag">熊大白｜省錢攻略</div>
+  <h1>蝦皮推廣連結轉換器</h1>
+  <p class="subtitle">快速轉換蝦皮推廣連結！</p>
+
+  <div class="input-group">
+    <label for="shopeeUrl">蝦皮連結</label>
+    <input type="text" id="shopeeUrl" placeholder="請貼上蝦皮商品網址或分享文案">
   </div>
 
-  <script>
-    const MY_AFFILIATE_ID = "16377580023";
-    const SUB_ID = "friends";
+  <div class="btn-group">
+    <button class="btn-generate" onclick="convertLink()">產生推廣連結</button>
+    <button class="btn-clear" onclick="clearAll()">清除</button>
+  </div>
 
-    async function convertLink() {
-      const text = document.getElementById("rawInput").value.trim();
-      const urlMatch = text.match(/https?:\/\/[^\s]+/);
-      if (!urlMatch) {
-        alert("找不到有效的網址，請確認有貼上包含 https:// 的分享內容喔！");
-        return;
-      }
+  <div class="result-box" id="resultBox">
+    <div class="result-label">轉換成功（已自動複製）：</div>
+    <div class="result-url" id="resultUrl"></div>
+    <button class="btn-copy" onclick="copyResult()">再次複製連結</button>
+  </div>
 
-      const btn = document.getElementById("convertBtn");
-      btn.disabled = true;
-      btn.innerText = "正在解析網址中...";
+  <!-- 若有 LINE 社群或 Threads 連結，可把 # 換成你的網址 -->
+  <div class="footer-link">
+    <a href="#" target="_blank">追蹤熊大白看更多優惠</a>
+  </div>
+</div>
 
-      try {
-        let targetUrl = urlMatch[0];
+<div class="toast" id="toast">已複製</div>
 
-        // 若為短網址，透過免費公開代理展開取得原始 shopee.tw 長網址
-        if (targetUrl.includes("s.shopee.tw") || targetUrl.includes("shp.ee")) {
-          const proxyUrl = "https://allorigins.win" + encodeURIComponent(targetUrl);
-          const res = await fetch(proxyUrl);
-          const data = await res.json();
-          if (data && data.status && data.status.url) {
-            targetUrl = data.status.url;
-          }
-        }
+<script>
+  // 熊大白的專屬蝦皮分潤設定
+  const MY_AFFILIATE_ID = "16377580023";
+  const SUB_ID = "xiongdabai_web";
 
-        // 清除多餘分享參數 (?sp_atk=... 或 ?share_channel_code=...)
-        const cleanUrl = targetUrl.split("?")[0];
+  function extractUrl(text) {
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const match = text.match(urlRegex);
+    return match ? match[0] : text.trim();
+  }
 
-        const base = "https://shopee.tw" + "/an_redir";
-        const params = new URLSearchParams({
-          origin_link: cleanUrl,
-          affiliate_id: MY_AFFILIATE_ID,
-          sub_id: SUB_ID
-        });
-
-        document.getElementById("outputUrl").value = base + "?" + params.toString();
-        document.getElementById("resultBox").style.display = "block";
-      } catch (e) {
-        alert("短網址解析失敗，請確認網路連線或改貼 shopee.tw 完整網址！");
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "產生熊大白的專屬連結";
-      }
+  function convertLink() {
+    const rawInput = document.getElementById("shopeeUrl").value;
+    if (!rawInput.trim()) {
+      showToast("請先輸入蝦皮連結！");
+      return;
     }
 
-    function openAffiliateLink() {
-      const url = document.getElementById("outputUrl").value;
-      window.location.href = url;
+    let targetUrl = extractUrl(rawInput);
+
+    if (!targetUrl.includes("shopee.tw") && !targetUrl.includes("shp.ee")) {
+      showToast("請輸入有效的蝦皮網址！");
+      return;
     }
 
-    function copyOnly() {
-      const output = document.getElementById("outputUrl");
-      output.select();
-      navigator.clipboard.writeText(output.value);
-      alert("已複製專屬分潤連結！");
+    // 清除原本網址後方的多餘追蹤參數
+    if (targetUrl.includes("shopee.tw/")) {
+      targetUrl = targetUrl.split("?")[0];
     }
-  </script>
+
+    const encodedUrl = encodeURIComponent(targetUrl);
+    const affiliateLink = `https://s.shopee.tw/an_redir?origin_link=${encodedUrl}&affiliate_id=${MY_AFFILIATE_ID}&sub_id=${SUB_ID}`;
+
+    document.getElementById("resultUrl").innerText = affiliateLink;
+    document.getElementById("resultBox").classList.add("show");
+    copyText(affiliateLink);
+  }
+
+  function copyResult() {
+    const text = document.getElementById("resultUrl").innerText;
+    if (text) copyText(text);
+  }
+
+  function copyText(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast("已複製推廣連結！");
+    }).catch(() => {
+      showToast("複製失敗，請手動選取複製");
+    });
+  }
+
+  function clearAll() {
+    document.getElementById("shopeeUrl").value = "";
+    document.getElementById("resultBox").classList.remove("show");
+    document.getElementById("resultUrl").innerText = "";
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.innerText = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2000);
+  }
+</script>
+
 </body>
 </html>
