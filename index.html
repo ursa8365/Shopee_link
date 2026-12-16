@@ -32,10 +32,14 @@
   </div>
 
   <script>
+    const MY_AFFILIATE_ID = "16377580023";
+    const SUB_ID = "friends";
+
     async function convertLink() {
       const text = document.getElementById("rawInput").value.trim();
-      if (!text) {
-        alert("請先貼上蝦皮分享文字或網址喔！");
+      const urlMatch = text.match(/https?:\/\/[^\s]+/);
+      if (!urlMatch) {
+        alert("找不到有效的網址，請確認有貼上包含 https:// 的分享內容喔！");
         return;
       }
 
@@ -44,22 +48,32 @@
       btn.innerText = "正在解析網址中...";
 
       try {
-        const res = await fetch("/api/convert", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ rawText: text })
-        });
-        const data = await res.json();
+        let targetUrl = urlMatch[0];
 
-        if (!res.ok) {
-          alert(data.error || "轉換失敗，請確認網址是否正確");
-          return;
+        // 若為短網址，透過免費公開代理展開取得原始 shopee.tw 長網址
+        if (targetUrl.includes("s.shopee.tw") || targetUrl.includes("shp.ee")) {
+          const proxyUrl = "https://allorigins.win" + encodeURIComponent(targetUrl);
+          const res = await fetch(proxyUrl);
+          const data = await res.json();
+          if (data && data.status && data.status.url) {
+            targetUrl = data.status.url;
+          }
         }
 
-        document.getElementById("outputUrl").value = data.affiliateUrl;
+        // 清除多餘分享參數 (?sp_atk=... 或 ?share_channel_code=...)
+        const cleanUrl = targetUrl.split("?")[0];
+
+        const base = "https://shopee.tw" + "/an_redir";
+        const params = new URLSearchParams({
+          origin_link: cleanUrl,
+          affiliate_id: MY_AFFILIATE_ID,
+          sub_id: SUB_ID
+        });
+
+        document.getElementById("outputUrl").value = base + "?" + params.toString();
         document.getElementById("resultBox").style.display = "block";
       } catch (e) {
-        alert("連線發生錯誤，請稍後再試！");
+        alert("短網址解析失敗，請確認網路連線或改貼 shopee.tw 完整網址！");
       } finally {
         btn.disabled = false;
         btn.innerText = "產生熊大白的專屬連結";
