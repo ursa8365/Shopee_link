@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>熊大白專屬蝦皮分潤轉連結器</title>
+  <title>熊大白的專屬蝦皮分潤轉連結器</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; display: flex; justify-content: center; padding: 32px 16px; }
     .card { background: #fff; max-width: 460px; width: 100%; padding: 24px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
@@ -11,25 +11,20 @@
     p { color: #555; font-size: 14px; line-height: 1.5; }
     textarea, input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; margin-bottom: 12px; }
     button { width: 100%; padding: 14px; border: none; border-radius: 10px; background: #ee4d2d; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
-    button:hover { background: #d73211; }
+    button:disabled { background: #ffa39e; cursor: not-allowed; }
     .result-box { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px dashed #eee; }
-    .tip { background: #fff8f6; border-left: 4px solid #ee4d2d; padding: 10px 12px; font-size: 13px; color: #666; margin-bottom: 12px; border-radius: 4px; }
     .go-btn { background: #26aa99; margin-bottom: 8px; }
-    .go-btn:hover { background: #1e8e80; }
     .copy-btn { background: #666; font-size: 14px; padding: 10px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>🧡 熊大白蝦皮專屬購物連結轉換器</h2>
-    <p>直接貼上從蝦皮 App 複製的<strong>整段分享文字</strong>或網址即可：</p>
-    <textarea id="rawInput" rows="4" placeholder="請貼上蝦皮分享文字或網址..."></textarea>
-    <button onclick="convertLink()">產生我的專屬連結</button>
+    <h2>🧡 熊大白的蝦皮專屬購物連結轉換器</h2>
+    <p>直接貼上從蝦皮 App 複製的<strong>整段分享文字</strong>或短網址即可：</p>
+    <textarea id="rawInput" rows="4" placeholder="請貼上蝦皮分享文字或 https://shopee.tw..."></textarea>
+    <button id="convertBtn" onclick="convertLink()">產生熊大白的專屬連結</button>
 
     <div class="result-box" id="resultBox">
-      <div class="tip" id="shortUrlTip" style="display:none;">
-        💡 偵測到蝦皮 App 短網址！點擊下方按鈕開啟時，若手機詢問「是否開啟蝦皮購物」，請點選<strong>開啟</strong>，並直接結帳即可完成回饋追蹤。
-      </div>
       <input type="text" id="outputUrl" readonly />
       <button class="go-btn" onclick="openAffiliateLink()">直接前往蝦皮購買 ➔</button>
       <button class="copy-btn" onclick="copyOnly()">僅複製連結</button>
@@ -37,32 +32,38 @@
   </div>
 
   <script>
-    const MY_AFFILIATE_ID = "16377580023";
-    const SUB_ID = "friends";
-
-    function convertLink() {
+    async function convertLink() {
       const text = document.getElementById("rawInput").value.trim();
-      const urlMatch = text.match(/https?:\/\/[^\s]+/);
-      if (!urlMatch) {
-        alert("找不到有效的蝦皮網址，請確認有貼上包含 https:// 的分享內容喔！");
+      if (!text) {
+        alert("請先貼上蝦皮分享文字或網址喔！");
         return;
       }
 
-      let cleanUrl = urlMatch[0].split("?")[0];
+      const btn = document.getElementById("convertBtn");
+      btn.disabled = true;
+      btn.innerText = "正在解析網址中...";
 
-      const isShortUrl = cleanUrl.includes("s.shopee.tw") || cleanUrl.includes("shp.ee");
-      document.getElementById("shortUrlTip").style.display = isShortUrl ? "block" : "none";
+      try {
+        const res = await fetch("/api/convert", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rawText: text })
+        });
+        const data = await res.json();
 
-      const base = "https://shopee.tw" + "/an_redir";
-      const params = new URLSearchParams({
-        origin_link: cleanUrl,
-        affiliate_id: MY_AFFILIATE_ID,
-        sub_id: SUB_ID
-      });
-      const affiliateUrl = base + "?" + params.toString();
+        if (!res.ok) {
+          alert(data.error || "轉換失敗，請確認網址是否正確");
+          return;
+        }
 
-      document.getElementById("outputUrl").value = affiliateUrl;
-      document.getElementById("resultBox").style.display = "block";
+        document.getElementById("outputUrl").value = data.affiliateUrl;
+        document.getElementById("resultBox").style.display = "block";
+      } catch (e) {
+        alert("連線發生錯誤，請稍後再試！");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "產生熊大白的專屬連結";
+      }
     }
 
     function openAffiliateLink() {
