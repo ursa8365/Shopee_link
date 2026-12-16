@@ -129,15 +129,40 @@
     .result-url {
       font-size: 13px;
       color: #333;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .result-actions {
+      display: flex;
+      gap: 8px;
     }
     .btn-copy {
-      width: 100%;
-      padding: 8px;
-      background: #333;
+      flex: 1;
+      padding: 10px;
+      background: #333333;
       color: #fff;
       font-size: 13px;
       border-radius: 6px;
+    }
+    .btn-copy:hover {
+      background: #1a1a1a;
+    }
+    .btn-visit {
+      flex: 1;
+      padding: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      text-decoration: none;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+    }
+    .btn-visit:hover {
+      background: var(--primary-hover);
     }
     .toast {
       position: fixed;
@@ -155,16 +180,6 @@
     }
     .toast.show {
       opacity: 1;
-    }
-    .footer-link {
-      margin-top: 24px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .footer-link a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
     }
   </style>
 </head>
@@ -188,12 +203,10 @@
   <div class="result-box" id="resultBox">
     <div class="result-label">轉換成功（已自動複製）：</div>
     <div class="result-url" id="resultUrl"></div>
-    <button class="btn-copy" onclick="copyResult()">再次複製連結</button>
-  </div>
-
-  <!-- 若有 LINE 社群或 Threads 連結，可把 # 換成你的網址 -->
-  <div class="footer-link">
-    <a href="#" target="_blank">追蹤熊大白看更多優惠</a>
+    <div class="result-actions">
+      <button class="btn-copy" onclick="copyResult()">再次複製連結</button>
+      <a class="btn-visit" id="visitBtn" href="#" target="_blank" rel="noopener noreferrer">立即前往 ↗</a>
+    </div>
   </div>
 </div>
 
@@ -233,6 +246,7 @@
     const affiliateLink = `https://s.shopee.tw/an_redir?origin_link=${encodedUrl}&affiliate_id=${MY_AFFILIATE_ID}&sub_id=${SUB_ID}`;
 
     document.getElementById("resultUrl").innerText = affiliateLink;
+    document.getElementById("visitBtn").href = affiliateLink;
     document.getElementById("resultBox").classList.add("show");
     copyText(affiliateLink);
   }
@@ -254,6 +268,7 @@
     document.getElementById("shopeeUrl").value = "";
     document.getElementById("resultBox").classList.remove("show");
     document.getElementById("resultUrl").innerText = "";
+    document.getElementById("visitBtn").href = "#";
   }
 
   function showToast(msg) {
