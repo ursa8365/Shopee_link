@@ -19,7 +19,7 @@
     }
     body {
       margin: 0;
-      padding: 20px;
+      padding: 16px;
       background-color: var(--bg);
       color: var(--text);
       display: flex;
@@ -31,7 +31,7 @@
       background: var(--card);
       width: 100%;
       max-width: 480px;
-      padding: 32px 24px;
+      padding: 28px 20px;
       border-radius: 16px;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
       text-align: center;
@@ -48,23 +48,39 @@
     }
     h1 {
       margin: 0 0 8px;
-      font-size: 24px;
+      font-size: 22px;
       color: var(--primary);
     }
     p.subtitle {
-      margin: 0 0 24px;
+      margin: 0 0 20px;
       font-size: 14px;
       color: var(--muted);
     }
+    .btn-paste-convert {
+      width: 100%;
+      padding: 15px;
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(238, 77, 45, 0.25);
+    }
+    .btn-paste-convert:active {
+      background-color: var(--primary-hover);
+      transform: scale(0.99);
+    }
+    .divider {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 14px;
+    }
     .input-group {
       text-align: left;
-      margin-bottom: 16px;
-    }
-    label {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 12px;
     }
     input[type="text"] {
       width: 100%;
@@ -73,7 +89,6 @@
       border-radius: 8px;
       font-size: 15px;
       outline: none;
-      transition: border-color 0.2s;
     }
     input[type="text"]:focus {
       border-color: var(--primary);
@@ -81,32 +96,25 @@
     .btn-group {
       display: flex;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-    button {
+    button.sub-btn {
       flex: 1;
-      padding: 12px;
+      padding: 11px;
       border: none;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.2s;
     }
     .btn-generate {
-      background-color: var(--primary);
+      background-color: #333333;
       color: white;
       flex: 2;
-    }
-    .btn-generate:hover {
-      background-color: var(--primary-hover);
     }
     .btn-clear {
       background-color: #eeeeee;
       color: #555555;
-    }
-    .btn-clear:hover {
-      background-color: #e0e0e0;
     }
     .result-box {
       display: none;
@@ -141,10 +149,10 @@
       background: #333333;
       color: #fff;
       font-size: 13px;
+      font-weight: 600;
+      border: none;
       border-radius: 6px;
-    }
-    .btn-copy:hover {
-      background: #1a1a1a;
+      cursor: pointer;
     }
     .btn-visit {
       flex: 1;
@@ -159,10 +167,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 0.2s;
-    }
-    .btn-visit:hover {
-      background: var(--primary-hover);
     }
     .toast {
       position: fixed;
@@ -177,6 +181,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s;
+      white-space: nowrap;
     }
     .toast.show {
       opacity: 1;
@@ -188,16 +193,24 @@
 <div class="container">
   <div class="brand-tag">熊大白｜省錢攻略</div>
   <h1>蝦皮推廣連結轉換器</h1>
-  <p class="subtitle">快速轉換蝦皮推廣連結！</p>
+  <p class="subtitle">複製蝦皮商品後，按下方按鈕一鍵完成</p>
+
+  <button class="btn-paste-convert" onclick="pasteAndConvert()">📋 一鍵貼上並轉換</button>
+
+  <div class="divider">或手動貼上網址</div>
 
   <div class="input-group">
-    <label for="shopeeUrl">蝦皮連結</label>
-    <input type="text" id="shopeeUrl" placeholder="請貼上蝦皮商品網址或分享文案">
+    <input
+      type="text"
+      id="shopeeUrl"
+      placeholder="貼上蝦皮商品網址或分享文案"
+      onfocus="this.select()"
+    >
   </div>
 
   <div class="btn-group">
-    <button class="btn-generate" onclick="convertLink()">產生推廣連結</button>
-    <button class="btn-clear" onclick="clearAll()">清除</button>
+    <button class="sub-btn btn-generate" onclick="convertLink()">產生推廣連結</button>
+    <button class="sub-btn btn-clear" onclick="clearAll()">清除</button>
   </div>
 
   <div class="result-box" id="resultBox">
@@ -213,14 +226,36 @@
 <div class="toast" id="toast">已複製</div>
 
 <script>
-  // 熊大白的專屬蝦皮分潤設定
   const MY_AFFILIATE_ID = "16377580023";
-  const SUB_ID = "xiongdabai_web";
+  const SUB_ID = "xiongdabai_mobile";
+
+  async function pasteAndConvert() {
+    try {
+      const clipText = await navigator.clipboard.readText();
+      if (!clipText || !clipText.trim()) {
+        showToast("剪貼簿是空的，請先去蝦皮複製連結！");
+        return;
+      }
+      document.getElementById("shopeeUrl").value = clipText;
+      convertLink();
+    } catch (err) {
+      showToast("請允許讀取剪貼簿，或改用下方手動貼上");
+    }
+  }
 
   function extractUrl(text) {
     const urlRegex = /(https?:\/\/[^\s]+)/g;
     const match = text.match(urlRegex);
     return match ? match[0] : text.trim();
+  }
+
+  function normalizeShopeeUrl(url) {
+    let cleanUrl = url.includes("shopee.tw/") ? url.split("?")[0] : url;
+    cleanUrl = cleanUrl.replace(
+      /shopee\.tw\/opaanlp\/(\d+)\/(\d+)/,
+      "shopee.tw/product/$1/$2"
+    );
+    return cleanUrl;
   }
 
   function convertLink() {
@@ -233,14 +268,11 @@
     let targetUrl = extractUrl(rawInput);
 
     if (!targetUrl.includes("shopee.tw") && !targetUrl.includes("shp.ee")) {
-      showToast("請輸入有效的蝦皮網址！");
+      showToast("這不是有效的蝦皮網址喔！");
       return;
     }
 
-    // 清除原本網址後方的多餘追蹤參數
-    if (targetUrl.includes("shopee.tw/")) {
-      targetUrl = targetUrl.split("?")[0];
-    }
+    targetUrl = normalizeShopeeUrl(targetUrl);
 
     const encodedUrl = encodeURIComponent(targetUrl);
     const affiliateLink = `https://s.shopee.tw/an_redir?origin_link=${encodedUrl}&affiliate_id=${MY_AFFILIATE_ID}&sub_id=${SUB_ID}`;
@@ -258,9 +290,9 @@
 
   function copyText(text) {
     navigator.clipboard.writeText(text).then(() => {
-      showToast("已複製推廣連結！");
+      showToast("已自動複製推廣連結！");
     }).catch(() => {
-      showToast("複製失敗，請手動選取複製");
+      showToast("轉換完成，請點下方按鈕複製");
     });
   }
 
@@ -275,7 +307,7 @@
     const toast = document.getElementById("toast");
     toast.innerText = msg;
     toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 2000);
+    setTimeout(() => toast.classList.remove("show"), 2200);
   }
 </script>
 
